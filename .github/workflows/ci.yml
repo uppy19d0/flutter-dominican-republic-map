@@ -47,8 +47,7 @@ jobs:
       # Generated data under lib/src/data/ is excluded from the style gate.
       - name: Check formatting
         run: |
-          files=$(git ls-files '*.dart' | grep -v '^lib/src/data/' || true)
-          dart format --output=none --set-exit-if-changed $files
+          dart format --output=none --set-exit-if-changed $(git ls-files '*.dart')
 
   test:
     name: Test
@@ -109,4 +108,13 @@ jobs:
           repository: uppy19d0/dominican-republic-geodata
           path: geodata
           persist-credentials: false
-      - run: node tool/sync_data.mjs upstream geodata --check
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          channel: stable
+          cache: true
+      # Regenerate, apply the same formatting the published files use, then
+      # fail on any drift from the committed (formatted) data.
+      - run: |
+          node tool/sync_data.mjs upstream geodata
+          dart format lib/src/data
+          git diff --exit-code lib/src/data
