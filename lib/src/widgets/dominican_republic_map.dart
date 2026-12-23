@@ -288,8 +288,9 @@ class _DominicanRepublicMapState extends State<DominicanRepublicMap>
 
   MapTheme get _theme => widget.theme ?? MapTheme.light;
   MapColors get _colors => widget.colors ?? _theme.toColors();
-  List<Color> get _scale =>
-      widget.colorScale ?? (widget.theme != null ? _theme.colorScale : defaultColorScale);
+  List<Color> get _colorScale =>
+      widget.colorScale ??
+      (widget.theme != null ? _theme.colorScale : defaultColorScale);
 
   ({double min, double max})? get _domain => resolveDataDomain(
     widget.data.values,
@@ -305,7 +306,7 @@ class _DominicanRepublicMapState extends State<DominicanRepublicMap>
         province.id: resolveProvinceFill(
           data: widget.data[province.id],
           domain: domain,
-          colorScale: _scale,
+          colorScale: _colorScale,
           colors: _colors,
           hovered: _hoveredId == province.id,
           selected: selected.contains(province.id),
@@ -965,7 +966,7 @@ class _DominicanRepublicMapState extends State<DominicanRepublicMap>
                     child: MapLegend(
                       min: domain.min,
                       max: domain.max,
-                      colorScale: _scale,
+                      colorScale: _colorScale,
                       title: widget.legendTitle,
                       theme: t,
                     ),
