@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-import 'colors.dart';
+import '../rendering/choropleth.dart';
 
 /// A compact choropleth legend: a color bar with its value range.
 class MapLegend extends StatelessWidget {

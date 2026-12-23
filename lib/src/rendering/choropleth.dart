@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' show Color;
 
-import 'models.dart';
+import '../models/models.dart';
 
 /// Default choropleth scale, identical to the npm package.
 const List<Color> defaultColorScale = <Color>[

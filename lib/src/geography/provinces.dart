@@ -1,5 +1,5 @@
-import 'data/provinces_data.dart';
-import 'models.dart';
+import '../data/provinces_data.dart';
+import '../models/models.dart';
 
 final Map<String, Province> _byId = <String, Province>{
   for (final p in provinces) p.id: p,

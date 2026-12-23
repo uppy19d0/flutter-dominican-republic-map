@@ -5,14 +5,14 @@ import 'package:flutter/semantics.dart' show SemanticsProperties;
 import 'package:flutter/widgets.dart';
 import 'package:path_drawing/path_drawing.dart';
 
-import 'colors.dart';
-import 'data/provinces_data.dart';
-import 'models.dart';
-import 'controller.dart';
+import '../rendering/choropleth.dart';
+import '../data/provinces_data.dart';
+import '../models/models.dart';
+import '../controller/map_controller.dart';
 import 'map_legend.dart';
-import 'marker_icons.dart';
+import '../rendering/marker_icons.dart';
 import 'municipality_map.dart';
-import 'provinces.dart' show findProvinceByName, getProvince;
+import '../geography/provinces.dart' show findProvinceByName, getProvince;
 
 final Map<String, Path> _pathCache = <String, Path>{};
 

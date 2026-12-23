@@ -51,7 +51,7 @@ const provinceRows = provinces.provinces.map((p) => {
 const provincesDart = `// GENERATED FILE - DO NOT EDIT. Source: library-dominican-republic-map.
 // Regenerate with: node tool/sync_data.mjs <web-repo> <geodata-repo>
 
-import '../models.dart';
+import '../models/models.dart';
 
 const String mapName = ${str(provinces.name)};
 const String mapNameEs = ${str(provinces.nameEs)};
@@ -82,7 +82,7 @@ const municipalities = groups.flatMap(([provinceId, list]) =>
 const municipalitiesDart = `// GENERATED FILE - DO NOT EDIT. Source: dominican-republic-geodata.
 // Regenerate with: node tool/sync_data.mjs <web-repo> <geodata-repo>
 
-import '../models.dart';
+import '../models/models.dart';
 
 const List<Municipality> municipalities = <Municipality>[
 ${municipalities
@@ -111,7 +111,7 @@ const boundariesDart = `// GENERATED FILE - DO NOT EDIT.
 // COD-AB DOM v01 (CC BY-IGO). Display geometry, not current legal boundaries.
 // Regenerate with: node tool/sync_data.mjs <web-repo> <geodata-repo>
 
-import '../models.dart';
+import '../models/models.dart';
 
 const List<MunicipalityBoundary> municipalityBoundaries = <MunicipalityBoundary>[
 ${boundaryRows.join("\n")}

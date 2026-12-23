@@ -1,8 +1,8 @@
 import 'dart:ui' show Rect;
 
-import 'data/municipalities_data.dart';
-import 'data/municipality_boundaries_data.dart';
-import 'models.dart';
+import '../data/municipalities_data.dart';
+import '../data/municipality_boundaries_data.dart';
+import '../models/models.dart';
 
 Map<String, List<T>> _groupBy<T>(List<T> items, String Function(T) key) {
   final map = <String, List<T>>{};

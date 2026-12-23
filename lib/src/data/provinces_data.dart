@@ -1,7 +1,7 @@
 // GENERATED FILE - DO NOT EDIT. Source: library-dominican-republic-map.
 // Regenerate with: node tool/sync_data.mjs <web-repo> <geodata-repo>
 
-import '../models.dart';
+import '../models/models.dart';
 
 const String mapName = 'Dominican Republic';
 const String mapNameEs = 'República Dominicana';

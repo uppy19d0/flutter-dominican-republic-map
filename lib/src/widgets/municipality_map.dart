@@ -3,8 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:path_drawing/path_drawing.dart';
 
-import 'models.dart';
-import 'municipalities.dart';
+import '../models/models.dart';
+import '../geography/municipalities.dart';
 
 final Map<String, Path> _muniPathCache = <String, Path>{};
 Path _pathFor(MunicipalityBoundary b) =>

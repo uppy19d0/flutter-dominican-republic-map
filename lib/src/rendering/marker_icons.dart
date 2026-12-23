@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:path_drawing/path_drawing.dart';
 
-import 'models.dart';
+import '../models/models.dart';
 
 final Map<String, Path> _iconPaths = <String, Path>{};
 Path _p(String d) => _iconPaths.putIfAbsent(d, () => parseSvgPathData(d));
