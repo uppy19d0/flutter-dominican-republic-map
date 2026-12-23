@@ -5,26 +5,36 @@ void main() {
   group('municipalities', () {
     test('has 158 municipalities with province-scoped ids', () {
       expect(municipalities, hasLength(158));
-      expect(municipalities.every((m) => RegExp(r'^DO-\d{2}-\d{2}$').hasMatch(m.id)), isTrue);
+      expect(
+        municipalities.every((m) => RegExp(r'^DO-\d{2}-\d{2}$').hasMatch(m.id)),
+        isTrue,
+      );
     });
 
     test('lists a province with the cabecera first', () {
       final santiago = getProvinceMunicipalities('DO-25');
       expect(santiago, hasLength(10));
-      expect(getProvinceMainMunicipality('DO-25')?.name, 'Santiago de los Caballeros');
+      expect(
+        getProvinceMainMunicipality('DO-25')?.name,
+        'Santiago de los Caballeros',
+      );
       expect(santiago.first.isMain, isTrue);
     });
 
     test('serves polygons, with Peravia from its supplement', () {
       expect(getProvinceBoundaries('DO-25'), hasLength(9));
-      expect(
-        getProvinceBoundaries('DO-17').map((b) => b.name).toSet(),
-        {'Baní', 'Matanzas', 'Nizao'},
-      );
+      expect(getProvinceBoundaries('DO-17').map((b) => b.name).toSet(), {
+        'Baní',
+        'Matanzas',
+        'Nizao',
+      });
     });
 
     test('reports municipalities without a polygon', () {
-      expect(getMissingMunicipalities('DO-25').map((m) => m.name), contains('Baitoa'));
+      expect(
+        getMissingMunicipalities('DO-25').map((m) => m.name),
+        contains('Baitoa'),
+      );
       expect(getMissingMunicipalities('DO-17'), isEmpty);
     });
 

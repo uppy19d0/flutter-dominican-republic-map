@@ -126,7 +126,6 @@ class MapMarker {
   final Map<String, Object?>? metadata;
 }
 
-
 /// A municipality of a province. [isMain] marks the cabecera.
 class Municipality {
   const Municipality({
@@ -160,10 +159,14 @@ class MunicipalityBoundary {
   final List<double> bounds;
 }
 
-
 /// Per-municipality application data for the detail view.
 class MunicipalityData {
-  const MunicipalityData({this.value, this.label, this.fill, this.selectedFill});
+  const MunicipalityData({
+    this.value,
+    this.label,
+    this.fill,
+    this.selectedFill,
+  });
 
   final num? value;
   final String? label;

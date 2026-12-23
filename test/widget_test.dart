@@ -18,8 +18,9 @@ Offset _interiorPoint(Province province) {
 }
 
 void main() {
-  testWidgets('tapping a province reports it and toggles selection',
-      (tester) async {
+  testWidgets('tapping a province reports it and toggles selection', (
+    tester,
+  ) async {
     const size = Size(800, 800 * mapHeight / mapWidth);
     List<String>? selection;
     Province? tapped;
@@ -47,7 +48,8 @@ void main() {
     final scale = math.min(size.width / mapWidth, size.height / mapHeight);
     final local = Offset(
       (point.dx - mapViewBox[0]) * scale + (size.width - mapWidth * scale) / 2,
-      (point.dy - mapViewBox[1]) * scale + (size.height - mapHeight * scale) / 2,
+      (point.dy - mapViewBox[1]) * scale +
+          (size.height - mapHeight * scale) / 2,
     );
     final origin = tester.getTopLeft(find.byType(DominicanRepublicMap));
 
@@ -84,7 +86,8 @@ void main() {
     final scale = math.min(size.width / mapWidth, size.height / mapHeight);
     final local = Offset(
       (point.dx - mapViewBox[0]) * scale + (size.width - mapWidth * scale) / 2,
-      (point.dy - mapViewBox[1]) * scale + (size.height - mapHeight * scale) / 2,
+      (point.dy - mapViewBox[1]) * scale +
+          (size.height - mapHeight * scale) / 2,
     );
     await tester.tapAt(
       tester.getTopLeft(find.byType(DominicanRepublicMap)) + local,
@@ -135,8 +138,9 @@ void main() {
     );
     final nodes = paint.painter!.semanticsBuilder!(const Size(400, 283));
     expect(nodes, hasLength(32));
-    final santiago =
-        nodes.firstWhere((n) => n.properties.label!.startsWith('Santiago,'));
+    final santiago = nodes.firstWhere(
+      (n) => n.properties.label!.startsWith('Santiago,'),
+    );
     santiago.properties.onTap!();
     expect(tapped?.id, 'DO-25');
     handle.dispose();
@@ -157,8 +161,9 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('selects with animations disabled and no zoom controls',
-      (tester) async {
+  testWidgets('selects with animations disabled and no zoom controls', (
+    tester,
+  ) async {
     const size = Size(800, 800 * mapHeight / mapWidth);
     List<String>? selection;
     await tester.pumpWidget(
@@ -183,7 +188,8 @@ void main() {
     final scale = math.min(size.width / mapWidth, size.height / mapHeight);
     final local = Offset(
       (point.dx - mapViewBox[0]) * scale + (size.width - mapWidth * scale) / 2,
-      (point.dy - mapViewBox[1]) * scale + (size.height - mapHeight * scale) / 2,
+      (point.dy - mapViewBox[1]) * scale +
+          (size.height - mapHeight * scale) / 2,
     );
     await tester.tapAt(
       tester.getTopLeft(find.byType(DominicanRepublicMap)) + local,
@@ -193,8 +199,9 @@ void main() {
     expect(find.bySemanticsLabel('Acercar'), findsNothing);
   });
 
-  testWidgets('drills into a province and lists its municipalities',
-      (tester) async {
+  testWidgets('drills into a province and lists its municipalities', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       const Directionality(
         textDirection: TextDirection.ltr,
@@ -216,8 +223,9 @@ void main() {
     expect(find.text('← Provincias'), findsOneWidget);
   });
 
-  testWidgets('renders legend, marker icons and a controller without errors',
-      (tester) async {
+  testWidgets('renders legend, marker icons and a controller without errors', (
+    tester,
+  ) async {
     final controller = DominicanRepublicMapController();
     await tester.pumpWidget(
       Directionality(
@@ -228,10 +236,20 @@ void main() {
             height: 500,
             child: DominicanRepublicMap(
               controller: controller,
-              data: const {'DO-25': ProvinceData(value: 40), 'DO-01': ProvinceData(value: 90)},
+              data: const {
+                'DO-25': ProvinceData(value: 40),
+                'DO-01': ProvinceData(value: 90),
+              },
               showLegend: true,
               legendTitle: 'Proyectos',
-              markers: const [MapMarker(id: 'h', x: 238, y: 136, icon: MapMarkerIcon.hospital)],
+              markers: const [
+                MapMarker(
+                  id: 'h',
+                  x: 238,
+                  y: 136,
+                  icon: MapMarkerIcon.hospital,
+                ),
+              ],
             ),
           ),
         ),

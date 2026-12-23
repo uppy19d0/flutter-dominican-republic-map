@@ -12,10 +12,14 @@ Map<String, List<T>> _groupBy<T>(List<T> items, String Function(T) key) {
   return map;
 }
 
-final Map<String, List<Municipality>> _byProvince =
-    _groupBy(municipalities, (m) => m.provinceId);
-final Map<String, List<MunicipalityBoundary>> _boundariesByProvince =
-    _groupBy(municipalityBoundaries, (b) => b.provinceId);
+final Map<String, List<Municipality>> _byProvince = _groupBy(
+  municipalities,
+  (m) => m.provinceId,
+);
+final Map<String, List<MunicipalityBoundary>> _boundariesByProvince = _groupBy(
+  municipalityBoundaries,
+  (b) => b.provinceId,
+);
 final Map<String, Municipality> _byId = <String, Municipality>{
   for (final m in municipalities) m.id: m,
 };

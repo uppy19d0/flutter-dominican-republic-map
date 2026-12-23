@@ -67,8 +67,14 @@ class MapLegend extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: <Widget>[
-                Text(_fmt(min), style: const TextStyle(fontSize: 9, color: Color(0xFF64748B))),
-                Text(_fmt(max), style: const TextStyle(fontSize: 9, color: Color(0xFF64748B))),
+                Text(
+                  _fmt(min),
+                  style: const TextStyle(fontSize: 9, color: Color(0xFF64748B)),
+                ),
+                Text(
+                  _fmt(max),
+                  style: const TextStyle(fontSize: 9, color: Color(0xFF64748B)),
+                ),
               ],
             ),
           ),

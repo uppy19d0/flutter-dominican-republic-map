@@ -11,7 +11,12 @@ export 'src/data/municipalities_data.dart' show municipalities;
 
 // Geography (lookups over the data).
 export 'src/geography/provinces.dart'
-    show findProvinceByName, getProvince, getProvincesByRegion, provinceIds, regions;
+    show
+        findProvinceByName,
+        getProvince,
+        getProvincesByRegion,
+        provinceIds,
+        regions;
 export 'src/geography/municipalities.dart'
     show
         getBoundaryAttribution,
@@ -34,7 +39,8 @@ export 'src/rendering/choropleth.dart'
         toggleSelection;
 
 // Presentation (widgets).
-export 'src/widgets/dominican_republic_map.dart' show DominicanRepublicMap, MapZoomMessages;
+export 'src/widgets/dominican_republic_map.dart'
+    show DominicanRepublicMap, MapZoomMessages;
 export 'src/widgets/municipality_map.dart' show MunicipalityMap;
 export 'src/widgets/map_legend.dart' show MapLegend;
 

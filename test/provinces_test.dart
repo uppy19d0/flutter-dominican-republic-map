@@ -7,7 +7,10 @@ void main() {
       expect(provinces, hasLength(32));
       expect(
         provinceIds,
-        List<String>.generate(32, (i) => 'DO-${(i + 1).toString().padLeft(2, '0')}'),
+        List<String>.generate(
+          32,
+          (i) => 'DO-${(i + 1).toString().padLeft(2, '0')}',
+        ),
       );
     });
 

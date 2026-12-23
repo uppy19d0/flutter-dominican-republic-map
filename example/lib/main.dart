@@ -8,14 +8,14 @@ class ExampleApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => WidgetsApp(
-        color: const Color(0xFF4338CA),
-        debugShowCheckedModeBanner: false,
-        home: const ExamplePage(),
-        pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
-          settings: settings,
-          pageBuilder: (context, _, __) => builder(context),
-        ),
-      );
+    color: const Color(0xFF4338CA),
+    debugShowCheckedModeBanner: false,
+    home: const ExamplePage(),
+    pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
+      settings: settings,
+      pageBuilder: (context, _, __) => builder(context),
+    ),
+  );
 }
 
 class ExamplePage extends StatefulWidget {
@@ -42,8 +42,11 @@ class _ExamplePageState extends State<ExamplePage> {
     markerFill: Color(0xFF2563EB),
   );
   static const _scale = <Color>[
-    Color(0xFFE0E7FF), Color(0xFFC7D2FE), Color(0xFF818CF8),
-    Color(0xFF4F46E5), Color(0xFF3730A3),
+    Color(0xFFE0E7FF),
+    Color(0xFFC7D2FE),
+    Color(0xFF818CF8),
+    Color(0xFF4F46E5),
+    Color(0xFF3730A3),
   ];
 
   @override
@@ -70,8 +73,21 @@ class _ExamplePageState extends State<ExamplePage> {
               selectedProvinces: _selected,
               onSelectionChange: (v) => setState(() => _selected = v),
               markers: const <MapMarker>[
-                MapMarker(id: 'sdq', x: 470, y: 345, icon: MapMarkerIcon.building, label: 'Santo Domingo'),
-                MapMarker(id: 'hosp', x: 238, y: 136, icon: MapMarkerIcon.hospital, label: 'Hospital', color: Color(0xFFEF4444)),
+                MapMarker(
+                  id: 'sdq',
+                  x: 470,
+                  y: 345,
+                  icon: MapMarkerIcon.building,
+                  label: 'Santo Domingo',
+                ),
+                MapMarker(
+                  id: 'hosp',
+                  x: 238,
+                  y: 136,
+                  icon: MapMarkerIcon.hospital,
+                  label: 'Hospital',
+                  color: Color(0xFFEF4444),
+                ),
               ],
             ),
           ),
@@ -86,7 +102,10 @@ class _ExamplePageState extends State<ExamplePage> {
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: const Color(0xFFCBD5E1)),
               ),
-              child: const Text('Reset zoom', style: TextStyle(color: Color(0xFF0F172A))),
+              child: const Text(
+                'Reset zoom',
+                style: TextStyle(color: Color(0xFF0F172A)),
+              ),
             ),
           ),
         ],

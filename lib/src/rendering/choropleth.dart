@@ -44,7 +44,12 @@ Color? parseHexColor(String hex) {
 }
 
 /// Linear interpolation across [scale], clamped to `[min, max]`.
-Color interpolateColor(double value, double min, double max, List<Color> scale) {
+Color interpolateColor(
+  double value,
+  double min,
+  double max,
+  List<Color> scale,
+) {
   if (scale.isEmpty) return const Color(0xFF94A3B8);
   if (scale.length == 1 || max == min) return scale.last;
   final t = math.min(1.0, math.max(0.0, (value - min) / (max - min)));
@@ -71,7 +76,12 @@ Color resolveProvinceFill({
   if (data?.fill != null) return data!.fill!;
   final value = data?.value;
   if (value != null && value.isFinite && domain != null) {
-    return interpolateColor(value.toDouble(), domain.min, domain.max, colorScale);
+    return interpolateColor(
+      value.toDouble(),
+      domain.min,
+      domain.max,
+      colorScale,
+    );
   }
   return colors.defaultFill;
 }

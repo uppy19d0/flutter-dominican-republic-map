@@ -45,12 +45,10 @@ jobs:
           channel: stable
           cache: true
       # Generated data under lib/src/data/ is excluded from the style gate.
-      - name: dart format (preview diff)
+      - name: Check formatting
         run: |
           files=$(git ls-files '*.dart' | grep -v '^lib/src/data/' || true)
-          dart format $files
-          git --no-pager diff --stat
-          git --no-pager diff
+          dart format --output=none --set-exit-if-changed $files
 
   test:
     name: Test

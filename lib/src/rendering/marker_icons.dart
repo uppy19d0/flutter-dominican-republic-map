@@ -54,7 +54,10 @@ void drawMarkerIcon(
 
   switch (icon) {
     case MapMarkerIcon.pin:
-      stroked('M0 -15C-7.7 -15 -14 -8.7 -14 -1c0 10.2 14 21 14 21S14 9.2 14 -1C14 -8.7 7.7 -15 0 -15Z', 2);
+      stroked(
+        'M0 -15C-7.7 -15 -14 -8.7 -14 -1c0 10.2 14 21 14 21S14 9.2 14 -1C14 -8.7 7.7 -15 0 -15Z',
+        2,
+      );
       canvas.drawCircle(const Offset(0, -1), 4.4, sf);
       break;
     case MapMarkerIcon.car:
@@ -75,7 +78,10 @@ void drawMarkerIcon(
         canvas.drawCircle(c, c.dx < 0 ? 4.6 : 4.1, f);
         canvas.drawCircle(c, c.dx < 0 ? 4.6 : 4.1, st..strokeWidth = 2);
       }
-      stroked('M-16 10c1.4-7.3 5-10.8 9-10.8S0.7 2.7 2 10H-16Zm0 0h31c-1.1-6.2-3.9-9.2-7.2-9.2-2.4 0-4.5 1.5-5.8 4.5', 2);
+      stroked(
+        'M-16 10c1.4-7.3 5-10.8 9-10.8S0.7 2.7 2 10H-16Zm0 0h31c-1.1-6.2-3.9-9.2-7.2-9.2-2.4 0-4.5 1.5-5.8 4.5',
+        2,
+      );
       break;
     case MapMarkerIcon.building:
     case MapMarkerIcon.school:
@@ -90,7 +96,10 @@ void drawMarkerIcon(
       canvas
         ..drawRRect(rect, f)
         ..drawRRect(rect, st..strokeWidth = 2)
-        ..drawPath(_p('M-7 -4h4v4h-4v-4Zm10 0h4v4H3v-4ZM-7 6h4v4h-4V6Zm10 0h4v4H3V6Z'), sf);
+        ..drawPath(
+          _p('M-7 -4h4v4h-4v-4Zm10 0h4v4H3v-4ZM-7 6h4v4h-4V6Zm10 0h4v4H3V6Z'),
+          sf,
+        );
       break;
     case MapMarkerIcon.hospital:
       final rect = RRect.fromRectAndRadius(
@@ -103,7 +112,10 @@ void drawMarkerIcon(
         ..drawPath(_p('M-2 -8h4v6h6v4H2v6h-4V2h-6v-4h6v-6Z'), sf);
       break;
     case MapMarkerIcon.shield:
-      stroked('M0 -15 13 -10v8c0 8-5.1 14.2-13 18C-7.9 12.2-13 6-13-2v-8L0-15Z', 2);
+      stroked(
+        'M0 -15 13 -10v8c0 8-5.1 14.2-13 18C-7.9 12.2-13 6-13-2v-8L0-15Z',
+        2,
+      );
       break;
     case MapMarkerIcon.warning:
       stroked('M0 -15 16 13h-32L0-15Z', 2);
