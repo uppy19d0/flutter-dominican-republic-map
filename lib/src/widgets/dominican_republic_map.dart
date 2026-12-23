@@ -1024,7 +1024,8 @@ class _ZoomControls extends StatelessWidget {
         border: Border.all(color: theme.border),
         boxShadow: <BoxShadow>[
           BoxShadow(
-            color: const Color(0xFF0F172A).withAlpha(theme.elevation.round() * 3),
+            color: const Color(0xFF0F172A)
+                .withAlpha(theme.elevation.round() * 3),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),
@@ -1033,11 +1034,26 @@ class _ZoomControls extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          _ZoomButton(label: messages.zoomIn, symbol: '+', onTap: onZoomIn, theme: theme),
+          _ZoomButton(
+            label: messages.zoomIn,
+            symbol: '+',
+            onTap: onZoomIn,
+            theme: theme,
+          ),
           _ZoomDivider(theme: theme),
-          _ZoomButton(label: messages.zoomOut, symbol: '−', onTap: onZoomOut, theme: theme),
+          _ZoomButton(
+            label: messages.zoomOut,
+            symbol: '−',
+            onTap: onZoomOut,
+            theme: theme,
+          ),
           _ZoomDivider(theme: theme),
-          _ZoomButton(label: messages.resetZoom, symbol: '⟲', onTap: onReset, theme: theme),
+          _ZoomButton(
+            label: messages.resetZoom,
+            symbol: '⟲',
+            onTap: onReset,
+            theme: theme,
+          ),
         ],
       ),
     );
@@ -1219,13 +1235,17 @@ class _MapPainter extends CustomPainter {
         ..strokeWidth = custom?.strokeWidth ?? strokeWidth;
       final path = _pathFor(province);
       // Glow sits under a selected province when the theme defines one.
-      if (isSelected && custom == null &&
+      if (isSelected &&
+          custom == null &&
           theme.accentGlow != const Color(0x00000000)) {
         canvas.drawPath(path, glow);
       }
       canvas
         ..drawPath(path, fill)
-        ..drawPath(path, isSelected && custom == null ? selectedStroke : stroke);
+        ..drawPath(
+          path,
+          isSelected && custom == null ? selectedStroke : stroke,
+        );
     }
 
     if (showLabels) {

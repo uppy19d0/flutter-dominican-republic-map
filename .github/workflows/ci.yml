@@ -48,9 +48,7 @@ jobs:
       - name: Check formatting
         run: |
           files=$(git ls-files '*.dart' | grep -v '^lib/src/data/' || true)
-          dart format $files
-          git --no-pager diff
-          git diff --quiet
+          dart format --output=none --set-exit-if-changed $files
 
   test:
     name: Test
