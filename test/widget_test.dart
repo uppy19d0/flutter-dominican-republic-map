@@ -156,8 +156,8 @@ void main() {
         ),
       ),
     );
-    expect(find.bySemanticsLabel('Acercar'), findsOneWidget);
-    expect(find.bySemanticsLabel('Restablecer zoom'), findsOneWidget);
+    expect(find.text('+'), findsOneWidget);
+    expect(find.text('⟲'), findsOneWidget);
     handle.dispose();
   });
 

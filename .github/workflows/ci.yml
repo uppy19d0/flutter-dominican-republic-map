@@ -83,6 +83,10 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      - name: Show git state (diagnostic)
+        run: |
+          git status --porcelain
+          git diff --name-only
       - run: dart pub publish --dry-run
 
   data:

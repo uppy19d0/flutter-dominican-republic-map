@@ -1,5 +1,5 @@
 /// Interactive Dominican Republic province + municipality map for Flutter.
-library dominican_republic_map;
+library;
 
 // Models (entities, value objects, enums, messages).
 export 'src/models/models.dart';

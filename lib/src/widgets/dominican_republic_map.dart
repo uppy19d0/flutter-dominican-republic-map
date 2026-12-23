@@ -327,8 +327,9 @@ class _DominicanRepublicMapState extends State<DominicanRepublicMap>
     final point = _toMapSpace(local);
     for (final marker in widget.markers.reversed) {
       final radius = math.max(marker.size, 10) / _scale;
-      if ((Offset(marker.x, marker.y) - point).distance <= radius)
+      if ((Offset(marker.x, marker.y) - point).distance <= radius) {
         return marker;
+      }
     }
     return null;
   }
