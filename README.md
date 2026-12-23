@@ -32,14 +32,39 @@ DominicanRepublicMap(
 See [`example/`](https://github.com/uppy19d0/flutter-dominican-republic-map/tree/main/example)
 for a complete page. Run `flutter create .` inside it once to add the platform folders.
 
+## Theming
+
+Pass a `theme` for a cohesive, professional look out of the box. Two presets are
+provided; `copyWith` brands them, and `colors` / `colorScale` / `getProvinceStyle`
+still override the theme per province.
+
+```dart
+DominicanRepublicMap(
+  theme: MapTheme.dark, // or MapTheme.light (default)
+  data: data,
+  showLegend: true,
+  showSearch: true,
+)
+
+// Brand it:
+final brand = MapTheme.light.copyWith(
+  accent: const Color(0xFF047857),
+  colorScale: const [Color(0xFFD1FAE5), Color(0xFF10B981), Color(0xFF065F46)],
+);
+```
+
+The theme drives the background, the bottom-sheet callout, the zoom pill, the
+legend, the search box and marker colors, plus the default province fills.
+
 ## Options
 
 | Parameter | Purpose |
 | --- | --- |
 | `selectionMode`, `selectedProvinces`, `onSelectionChange` | Controlled selection: `none`, `single` or `multiple` |
 | `data` | `ProvinceData` by province id: value, fills, `disabled`, label |
-| `colorScale`, `valueMin`, `valueMax` | Choropleth colors for numeric values |
-| `colors` | Global palette (`MapColors`) |
+| `theme` | `MapTheme` preset (`light` / `dark`) that styles the whole UI |
+| `colorScale`, `valueMin`, `valueMax` | Choropleth colors for numeric values (override the theme) |
+| `colors` | Low-level palette (`MapColors`) override |
 | `showLabels` | Province abbreviations on the map |
 | `showCallout` | Info card on tap (default true) |
 | `showLegend`, `legendTitle` | Choropleth legend overlay |

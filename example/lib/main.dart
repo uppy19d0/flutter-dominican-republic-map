@@ -8,7 +8,7 @@ class ExampleApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => WidgetsApp(
-    color: const Color(0xFF4338CA),
+    color: const Color(0xFF4F46E5),
     debugShowCheckedModeBanner: false,
     home: const ExamplePage(),
     pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
@@ -28,45 +28,42 @@ class ExamplePage extends StatefulWidget {
 class _ExamplePageState extends State<ExamplePage> {
   final _controller = DominicanRepublicMapController();
   List<String> _selected = <String>[];
+  bool _dark = false;
 
   static const _data = <String, ProvinceData>{
-    'DO-01': ProvinceData(value: 95, label: '95 proyectos'),
+    'DO-01': ProvinceData(value: 95, label: '95'),
+    'DO-32': ProvinceData(value: 88),
     'DO-25': ProvinceData(value: 70),
-    'DO-23': ProvinceData(value: 45),
     'DO-11': ProvinceData(value: 80),
+    'DO-23': ProvinceData(value: 45),
+    'DO-05': ProvinceData(value: 55),
+    'DO-18': ProvinceData(value: 38),
+    'DO-02': ProvinceData(value: 50),
+    'DO-09': ProvinceData(value: 62),
+    'DO-21': ProvinceData(value: 66),
   };
-  static const _theme = MapColors(
-    defaultFill: Color(0xFFEEF2FF),
-    defaultStroke: Color(0xFFFFFFFF),
-    selectedFill: Color(0xFF4338CA),
-    markerFill: Color(0xFF2563EB),
-  );
-  static const _scale = <Color>[
-    Color(0xFFE0E7FF),
-    Color(0xFFC7D2FE),
-    Color(0xFF818CF8),
-    Color(0xFF4F46E5),
-    Color(0xFF3730A3),
-  ];
 
   @override
   Widget build(BuildContext context) {
+    final theme = _dark ? MapTheme.dark : MapTheme.light;
+    final pageBg = _dark ? const Color(0xFF070B14) : const Color(0xFFEDF1F7);
     return Container(
-      color: const Color(0xFFF8FAFC),
+      color: pageBg,
       padding: const EdgeInsets.all(16),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
+          _Header(theme: theme),
+          const SizedBox(height: 10),
           SizedBox(
-            height: 320,
+            height: 360,
             child: DominicanRepublicMap(
               controller: _controller,
+              theme: theme,
               data: _data,
-              colors: _theme,
-              colorScale: _scale,
-              strokeWidth: 1.1,
               showLabels: true,
               showLegend: true,
-              legendTitle: 'Proyectos por provincia',
+              legendTitle: 'Proyectos',
               showSearch: true,
               showCallout: true,
               selectionMode: SelectionMode.single,
@@ -86,29 +83,109 @@ class _ExamplePageState extends State<ExamplePage> {
                   y: 136,
                   icon: MapMarkerIcon.hospital,
                   label: 'Hospital',
-                  color: Color(0xFFEF4444),
                 ),
               ],
             ),
           ),
-          GestureDetector(
-            onTap: () => _controller.resetZoom(),
-            child: Container(
-              margin: const EdgeInsets.only(top: 12),
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: const Color(0xFFFFFFFF),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: const Color(0xFFCBD5E1)),
+          const SizedBox(height: 12),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: _Button(
+                  theme: theme,
+                  label: _dark ? '☀︎  Tema claro' : '☾  Tema oscuro',
+                  onTap: () => setState(() => _dark = !_dark),
+                ),
               ),
-              child: const Text(
-                'Reset zoom',
-                style: TextStyle(color: Color(0xFF0F172A)),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _Button(
+                  theme: theme,
+                  label: 'Ver municipios de Santiago',
+                  onTap: () => _controller.openProvince('DO-25'),
+                ),
               ),
-            ),
+            ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({required this.theme});
+  final MapTheme theme;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: <Widget>[
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                'República Dominicana',
+                style: TextStyle(
+                  color: theme.onSurface,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              Text(
+                'Proyectos por provincia · 2026',
+                style: TextStyle(color: theme.onSurfaceMuted, fontSize: 12),
+              ),
+            ],
+          ),
+        ),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          decoration: BoxDecoration(
+            color: theme.accent.withAlpha(28),
+            borderRadius: BorderRadius.circular(999),
+          ),
+          child: Text(
+            '32 prov.',
+            style: TextStyle(
+              color: theme.accent,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Button extends StatelessWidget {
+  const _Button({
+    required this.theme,
+    required this.label,
+    required this.onTap,
+  });
+  final MapTheme theme;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 11),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: theme.surface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: theme.border),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(color: theme.onSurface, fontSize: 13),
+        ),
       ),
     );
   }

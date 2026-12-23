@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:path_drawing/path_drawing.dart';
 
 import '../models/models.dart';
+import '../models/map_theme.dart';
 import '../geography/municipalities.dart';
 
 final Map<String, Path> _muniPathCache = <String, Path>{};
@@ -21,6 +22,7 @@ class MunicipalityMap extends StatefulWidget {
     required this.onBack,
     this.data = const <String, MunicipalityData>{},
     this.colors = const MapColors(),
+    this.theme,
     this.getMunicipalityStyle,
     this.messages = const MunicipalityMessages(),
     this.strokeWidth = 0.6,
@@ -31,6 +33,9 @@ class MunicipalityMap extends StatefulWidget {
   final VoidCallback onBack;
   final Map<String, MunicipalityData> data;
   final MapColors colors;
+
+  /// Visual theme for the detail view. Defaults to [MapTheme.light].
+  final MapTheme? theme;
   final MunicipalityStyleResolver? getMunicipalityStyle;
   final MunicipalityMessages messages;
   final double strokeWidth;
@@ -88,140 +93,178 @@ class _MunicipalityMapState extends State<MunicipalityMap> {
         .map((m) => m.id)
         .toSet();
     final bounds = getMunicipalityBounds(boundaries);
+    final t = widget.theme ?? MapTheme.light;
+    final gradient = t.backgroundGradient.length >= 2
+        ? LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: t.backgroundGradient,
+          )
+        : null;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Row(
-          children: <Widget>[
-            Semantics(
-              button: true,
-              label: widget.messages.back,
-              child: GestureDetector(
-                onTap: widget.onBack,
-                child: Padding(
-                  padding: const EdgeInsets.only(right: 10, top: 4, bottom: 4),
-                  child: Text(
-                    widget.messages.back,
-                    style: const TextStyle(
-                      color: Color(0xFF2563EB),
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            Expanded(
-              child: Text(
-                widget.province.name,
-                style: const TextStyle(
-                  color: Color(0xFF0F172A),
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-            Text(
-              '${municipalities.length}',
-              style: const TextStyle(color: Color(0xFF64748B), fontSize: 12),
-            ),
-          ],
-        ),
-        Padding(
-          padding: const EdgeInsets.only(top: 2, bottom: 6),
-          child: Text(
-            widget.messages.instruction,
-            style: const TextStyle(color: Color(0xFF64748B), fontSize: 11),
-          ),
-        ),
-        if (boundaries.isNotEmpty)
-          Expanded(
-            flex: 3,
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final size = Size(constraints.maxWidth, constraints.maxHeight);
-                return GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTapUp: (details) =>
-                      _handleTap(details.localPosition, size, bounds),
-                  child: CustomPaint(
-                    size: size,
-                    painter: _MuniPainter(
-                      boundaries: boundaries,
-                      bounds: bounds,
-                      selectedId: _selectedId,
-                      data: widget.data,
-                      colors: widget.colors,
-                      strokeWidth: widget.strokeWidth,
-                      getMunicipalityStyle: widget.getMunicipalityStyle,
-                      municipalityOf: _municipalityOf,
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        Expanded(
-          flex: 2,
-          child: ListView.builder(
-            itemCount: municipalities.length,
-            itemBuilder: (context, index) {
-              final municipality = municipalities[index];
-              final entry = widget.data[municipality.id];
-              final selected = municipality.id == _selectedId;
-              final meta =
-                  entry?.label ??
-                  entry?.value?.toString() ??
-                  (missing.contains(municipality.id)
-                      ? widget.messages.missing
-                      : '');
-              return GestureDetector(
-                onTap: () => _select(municipality),
-                child: Container(
-                  color: selected
-                      ? widget.colors.selectedFill.withAlpha(31)
-                      : const Color(0x00000000),
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 9,
-                    horizontal: 6,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: <Widget>[
-                      Flexible(
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(t.radius),
+      child: DecoratedBox(
+        decoration: BoxDecoration(color: t.background, gradient: gradient),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Row(
+                children: <Widget>[
+                  Semantics(
+                    button: true,
+                    label: widget.messages.back,
+                    child: GestureDetector(
+                      onTap: widget.onBack,
+                      child: Container(
+                        margin: const EdgeInsets.only(right: 10),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: t.surface,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: t.border),
+                        ),
                         child: Text(
-                          municipality.isMain
-                              ? '${municipality.name} ★'
-                              : municipality.name,
-                          style: const TextStyle(
-                            color: Color(0xFF0F172A),
+                          widget.messages.back,
+                          style: TextStyle(
+                            color: t.accent,
                             fontSize: 13,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
-                      Text(
-                        meta,
-                        style: const TextStyle(
-                          color: Color(0xFF64748B),
-                          fontSize: 12,
-                        ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Text(
+                      widget.province.name,
+                      style: TextStyle(
+                        color: t.onSurface,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
                       ),
-                    ],
+                    ),
+                  ),
+                  Text(
+                    '${municipalities.length}',
+                    style: TextStyle(color: t.onSurfaceMuted, fontSize: 12),
+                  ),
+                ],
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 4, bottom: 8),
+                child: Text(
+                  widget.messages.instruction,
+                  style: TextStyle(color: t.onSurfaceMuted, fontSize: 11),
+                ),
+              ),
+              if (boundaries.isNotEmpty)
+                Expanded(
+                  flex: 3,
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final size = Size(
+                        constraints.maxWidth,
+                        constraints.maxHeight,
+                      );
+                      return GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTapUp: (details) =>
+                            _handleTap(details.localPosition, size, bounds),
+                        child: CustomPaint(
+                          size: size,
+                          painter: _MuniPainter(
+                            boundaries: boundaries,
+                            bounds: bounds,
+                            selectedId: _selectedId,
+                            data: widget.data,
+                            colors: widget.colors,
+                            theme: t,
+                            strokeWidth: widget.strokeWidth,
+                            getMunicipalityStyle: widget.getMunicipalityStyle,
+                            municipalityOf: _municipalityOf,
+                          ),
+                        ),
+                      );
+                    },
                   ),
                 ),
-              );
-            },
+              Expanded(
+                flex: 2,
+                child: ListView.builder(
+                  padding: const EdgeInsets.only(top: 8),
+                  itemCount: municipalities.length,
+                  itemBuilder: (context, index) {
+                    final municipality = municipalities[index];
+                    final entry = widget.data[municipality.id];
+                    final selected = municipality.id == _selectedId;
+                    final meta =
+                        entry?.label ??
+                        entry?.value?.toString() ??
+                        (missing.contains(municipality.id)
+                            ? widget.messages.missing
+                            : '');
+                    return GestureDetector(
+                      onTap: () => _select(municipality),
+                      child: Container(
+                        margin: const EdgeInsets.only(bottom: 2),
+                        decoration: BoxDecoration(
+                          color: selected
+                              ? t.accent.withAlpha(36)
+                              : const Color(0x00000000),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 9,
+                          horizontal: 8,
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: <Widget>[
+                            Flexible(
+                              child: Text(
+                                municipality.isMain
+                                    ? '${municipality.name} ★'
+                                    : municipality.name,
+                                style: TextStyle(
+                                  color: t.onSurface,
+                                  fontSize: 13,
+                                  fontWeight: selected
+                                      ? FontWeight.w600
+                                      : FontWeight.w400,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              meta,
+                              style: TextStyle(
+                                color: t.onSurfaceMuted,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text(
+                  getBoundaryAttribution(widget.province.id),
+                  style: TextStyle(color: t.onSurfaceMuted, fontSize: 9),
+                ),
+              ),
+            ],
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.only(top: 6),
-          child: Text(
-            getBoundaryAttribution(widget.province.id),
-            style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 9),
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
@@ -233,6 +276,7 @@ class _MuniPainter extends CustomPainter {
     required this.selectedId,
     required this.data,
     required this.colors,
+    required this.theme,
     required this.strokeWidth,
     required this.getMunicipalityStyle,
     required this.municipalityOf,
@@ -243,9 +287,20 @@ class _MuniPainter extends CustomPainter {
   final String? selectedId;
   final Map<String, MunicipalityData> data;
   final MapColors colors;
+  final MapTheme theme;
   final double strokeWidth;
   final MunicipalityStyleResolver? getMunicipalityStyle;
   final Municipality? Function(String id) municipalityOf;
+
+  /// A readable default municipality fill derived from the theme's scale, so
+  /// the polygons stand out from the themed background.
+  Color get _defaultMuniFill =>
+      theme.colorScale.length > 1 ? theme.colorScale[1] : colors.defaultFill;
+
+  /// A stroke with enough contrast against the municipality fills.
+  Color get _muniStroke => theme.brightness == Brightness.light
+      ? const Color(0xFF475569)
+      : theme.provinceStroke;
 
   Color _fillFor(MunicipalityBoundary boundary, bool selected) {
     final entry = data[boundary.id];
@@ -254,8 +309,8 @@ class _MuniPainter extends CustomPainter {
         ? null
         : getMunicipalityStyle?.call(municipality, selected, entry);
     if (custom?.fill != null) return custom!.fill!;
-    if (selected) return entry?.selectedFill ?? colors.selectedFill;
-    return entry?.fill ?? colors.defaultFill;
+    if (selected) return entry?.selectedFill ?? theme.accent;
+    return entry?.fill ?? _defaultMuniFill;
   }
 
   @override
@@ -278,7 +333,7 @@ class _MuniPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth / scale
       ..strokeJoin = StrokeJoin.round
-      ..color = colors.defaultStroke;
+      ..color = _muniStroke;
 
     for (final boundary in boundaries) {
       fill.color = _fillFor(boundary, boundary.id == selectedId);
@@ -295,5 +350,6 @@ class _MuniPainter extends CustomPainter {
       old.selectedId != selectedId ||
       old.data != data ||
       old.colors != colors ||
+      old.theme != theme ||
       old.boundaries != boundaries;
 }

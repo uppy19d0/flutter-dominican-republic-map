@@ -260,4 +260,35 @@ void main() {
     expect(controller.isAttached, isTrue);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('dark theme renders chrome and drill-down without errors', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const Directionality(
+        textDirection: TextDirection.ltr,
+        child: Center(
+          child: SizedBox(
+            width: 400,
+            height: 600,
+            child: DominicanRepublicMap(
+              theme: MapTheme.dark,
+              data: {
+                'DO-25': ProvinceData(value: 70),
+                'DO-01': ProvinceData(value: 95),
+              },
+              showLegend: true,
+              legendTitle: 'Proyectos',
+              showSearch: true,
+              drillDown: true,
+              focusedProvince: 'DO-25',
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Santiago'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

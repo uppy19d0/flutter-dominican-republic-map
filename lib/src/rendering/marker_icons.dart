@@ -14,8 +14,21 @@ void drawMarkerIcon(
   MapMarkerIcon icon,
   double size,
   Color fill,
-  Color stroke,
-) {
+  Color stroke, {
+  bool shadow = false,
+}) {
+  if (shadow) {
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: center.translate(0, size * 0.95),
+        width: size * 1.7,
+        height: size * 0.75,
+      ),
+      Paint()
+        ..color = const Color(0x4D0F172A)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+    );
+  }
   if (icon == MapMarkerIcon.dot) {
     canvas.drawCircle(center, size, Paint()..color = fill);
     canvas.drawCircle(

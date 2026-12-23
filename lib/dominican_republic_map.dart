@@ -3,6 +3,7 @@ library;
 
 // Models (entities, value objects, enums, messages).
 export 'src/models/models.dart';
+export 'src/models/map_theme.dart' show MapTheme;
 
 // Data (generated single source of truth).
 export 'src/data/provinces_data.dart'

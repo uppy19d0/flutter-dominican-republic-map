@@ -8,16 +8,31 @@ import 'package:path_drawing/path_drawing.dart';
 import '../rendering/choropleth.dart';
 import '../data/provinces_data.dart';
 import '../models/models.dart';
+import '../models/map_theme.dart';
 import '../controller/map_controller.dart';
 import 'map_legend.dart';
 import '../rendering/marker_icons.dart';
 import 'municipality_map.dart';
 import '../geography/provinces.dart' show findProvinceByName, getProvince;
+import '../geography/municipalities.dart' show getProvinceMunicipalities;
 
 final Map<String, Path> _pathCache = <String, Path>{};
 
 Path _pathFor(Province province) =>
     _pathCache.putIfAbsent(province.id, () => parseSvgPathData(province.path));
+
+Path? _islandUnionCache;
+
+/// Combined outline of all provinces, used to cast one drop shadow under the
+/// whole island for depth. Built once.
+Path _islandUnion() {
+  if (_islandUnionCache != null) return _islandUnionCache!;
+  final path = Path();
+  for (final province in provinces) {
+    path.addPath(_pathFor(province), Offset.zero);
+  }
+  return _islandUnionCache = path;
+}
 
 const Duration _fillDuration = Duration(milliseconds: 200);
 const Duration _zoomDuration = Duration(milliseconds: 260);
@@ -31,10 +46,18 @@ const int _doubleTapMs = 300;
 /// color overrides and markers. Selection color, zoom and double-tap are
 /// animated; set [animated] to false to disable the transitions.
 class _CalloutData {
-  const _CalloutData({required this.title, this.subtitle, this.value});
+  const _CalloutData({
+    required this.title,
+    this.subtitle,
+    this.value,
+    this.fraction,
+  });
   final String title;
   final String? subtitle;
   final String? value;
+
+  /// 0..1 position of [value] within the data domain, for the metric bar.
+  final double? fraction;
 }
 
 class DominicanRepublicMap extends StatefulWidget {
@@ -47,8 +70,9 @@ class DominicanRepublicMap extends StatefulWidget {
     this.onProvinceHover,
     this.onMarkerTap,
     this.data = const <String, ProvinceData>{},
-    this.colors = const MapColors(),
-    this.colorScale = defaultColorScale,
+    this.theme,
+    this.colors,
+    this.colorScale,
     this.valueMin,
     this.valueMax,
     this.markers = const <MapMarker>[],
@@ -124,8 +148,17 @@ class DominicanRepublicMap extends StatefulWidget {
 
   /// Per-province data keyed by id (`DO-01`).
   final Map<String, ProvinceData> data;
-  final MapColors colors;
-  final List<Color> colorScale;
+
+  /// Overall visual theme (chrome, background, default fills). Defaults to
+  /// [MapTheme.light]. Use [MapTheme.dark] for the dark preset, or [copyWith]
+  /// to brand it.
+  final MapTheme? theme;
+
+  /// Low-level color overrides. When null, derived from [theme].
+  final MapColors? colors;
+
+  /// Choropleth scale. When null, uses the theme's scale.
+  final List<Color>? colorScale;
   final double? valueMin;
   final double? valueMax;
   final List<MapMarker> markers;
@@ -235,6 +268,7 @@ class _DominicanRepublicMapState extends State<DominicanRepublicMap>
     if (!listEquals(old.selectedProvinces, widget.selectedProvinces) ||
         !mapEquals(old.data, widget.data) ||
         old.colors != widget.colors ||
+        old.theme != widget.theme ||
         !listEquals(old.colorScale, widget.colorScale) ||
         old.valueMin != widget.valueMin ||
         old.valueMax != widget.valueMax) {
@@ -252,6 +286,12 @@ class _DominicanRepublicMapState extends State<DominicanRepublicMap>
     super.dispose();
   }
 
+  MapTheme get _theme => widget.theme ?? MapTheme.light;
+  MapColors get _colors => widget.colors ?? _theme.toColors();
+  List<Color> get _colorScale =>
+      widget.colorScale ??
+      (widget.theme != null ? _theme.colorScale : defaultColorScale);
+
   ({double min, double max})? get _domain => resolveDataDomain(
     widget.data.values,
     valueMin: widget.valueMin,
@@ -266,8 +306,8 @@ class _DominicanRepublicMapState extends State<DominicanRepublicMap>
         province.id: resolveProvinceFill(
           data: widget.data[province.id],
           domain: domain,
-          colorScale: widget.colorScale,
-          colors: widget.colors,
+          colorScale: _colorScale,
+          colors: _colors,
           hovered: _hoveredId == province.id,
           selected: selected.contains(province.id),
           disabled: widget.data[province.id]?.disabled ?? false,
@@ -388,10 +428,23 @@ class _DominicanRepublicMapState extends State<DominicanRepublicMap>
 
   _CalloutData _calloutFor(Province province) {
     final entry = widget.data[province.id];
+    final count = getProvinceMunicipalities(province.id).length;
+    final subtitle = count > 0
+        ? '${province.region} · $count municipios'
+        : province.region;
+    final domain = _domain;
+    final v = entry?.value?.toDouble();
+    double? fraction;
+    if (v != null && domain != null && domain.max > domain.min) {
+      fraction = ((v - domain.min) / (domain.max - domain.min))
+          .clamp(0.0, 1.0)
+          .toDouble();
+    }
     return _CalloutData(
       title: province.name,
-      subtitle: province.region,
+      subtitle: subtitle,
       value: entry?.label ?? entry?.value?.toString(),
+      fraction: fraction,
     );
   }
 
@@ -516,6 +569,7 @@ class _DominicanRepublicMapState extends State<DominicanRepublicMap>
   }
 
   Widget _buildSearch() {
+    final t = _theme;
     final results = _searchResults;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -523,44 +577,77 @@ class _DominicanRepublicMapState extends State<DominicanRepublicMap>
       children: <Widget>[
         Container(
           decoration: BoxDecoration(
-            color: const Color(0xFFFFFFFF),
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
+            color: t.surface,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: t.border),
+            boxShadow: _softShadow(t),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          child: Stack(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+          child: Row(
             children: <Widget>[
-              if (_query.isEmpty)
-                IgnorePointer(
-                  child: Text(
-                    widget.searchPlaceholder,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      color: Color(0xFF94A3B8),
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: CustomPaint(
+                  size: const Size(16, 16),
+                  painter: _MagnifierPainter(t.onSurfaceMuted),
+                ),
+              ),
+              Expanded(
+                child: Stack(
+                  children: <Widget>[
+                    if (_query.isEmpty)
+                      IgnorePointer(
+                        child: Text(
+                          widget.searchPlaceholder,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: t.onSurfaceMuted,
+                          ),
+                        ),
+                      ),
+                    EditableText(
+                      controller: _searchCtl,
+                      focusNode: _searchFocus,
+                      style: TextStyle(fontSize: 14, color: t.onSurface),
+                      cursorColor: t.accent,
+                      backgroundCursorColor: t.onSurfaceMuted,
+                      onSubmitted: (_) {
+                        final found = findProvinceByName(_query);
+                        if (found != null) _selectFromSearch(found);
+                      },
+                    ),
+                  ],
+                ),
+              ),
+              if (_query.isNotEmpty)
+                Semantics(
+                  button: true,
+                  label: 'Limpiar búsqueda',
+                  child: GestureDetector(
+                    onTap: () {
+                      _searchCtl.clear();
+                      _searchFocus.unfocus();
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 6),
+                      child: Text(
+                        '✕',
+                        style: TextStyle(fontSize: 14, color: t.onSurfaceMuted),
+                      ),
                     ),
                   ),
                 ),
-              EditableText(
-                controller: _searchCtl,
-                focusNode: _searchFocus,
-                style: const TextStyle(fontSize: 14, color: Color(0xFF0F172A)),
-                cursorColor: const Color(0xFF2563EB),
-                backgroundCursorColor: const Color(0xFF94A3B8),
-                onSubmitted: (_) {
-                  final found = findProvinceByName(_query);
-                  if (found != null) _selectFromSearch(found);
-                },
-              ),
             ],
           ),
         ),
         if (results.isNotEmpty)
           Container(
-            margin: const EdgeInsets.only(top: 4),
+            margin: const EdgeInsets.only(top: 6),
             decoration: BoxDecoration(
-              color: const Color(0xFFFFFFFF),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
+              color: t.surface,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: t.border),
+              boxShadow: _softShadow(t),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -571,7 +658,7 @@ class _DominicanRepublicMapState extends State<DominicanRepublicMap>
                     child: Container(
                       width: double.infinity,
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
+                        horizontal: 14,
                         vertical: 9,
                       ),
                       color: const Color(0x00000000),
@@ -580,16 +667,13 @@ class _DominicanRepublicMapState extends State<DominicanRepublicMap>
                         children: <Widget>[
                           Text(
                             p.name,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              color: Color(0xFF0F172A),
-                            ),
+                            style: TextStyle(fontSize: 14, color: t.onSurface),
                           ),
                           Text(
                             p.region,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
-                              color: Color(0xFF64748B),
+                              color: t.onSurfaceMuted,
                             ),
                           ),
                         ],
@@ -603,66 +687,138 @@ class _DominicanRepublicMapState extends State<DominicanRepublicMap>
     );
   }
 
+  /// Soft drop shadow for chrome cards, keyed to the theme's elevation.
+  List<BoxShadow> _softShadow(MapTheme t) => <BoxShadow>[
+    BoxShadow(
+      color: const Color(0xFF0F172A).withAlpha(t.elevation.round() * 3),
+      blurRadius: 16,
+      offset: const Offset(0, 6),
+    ),
+  ];
+
   Widget _buildCallout(_CalloutData callout) {
+    final t = _theme;
+    final hasValue = callout.value != null;
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF0F172A),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Text(
-                  callout.title,
-                  style: const TextStyle(
-                    color: Color(0xFFFFFFFF),
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                if (callout.subtitle != null)
-                  Text(
-                    callout.subtitle!,
-                    style: const TextStyle(
-                      color: Color(0xFFCBD5E1),
-                      fontSize: 12,
-                    ),
-                  ),
-                if (callout.value != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Text(
-                      callout.value!,
-                      style: const TextStyle(
-                        color: Color(0xFF93C5FD),
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
+        color: t.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        border: Border.all(color: t.border),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: const Color(0xFF0F172A).withAlpha(t.elevation.round() * 4),
+            blurRadius: 24,
+            offset: const Offset(0, -6),
           ),
-          Semantics(
-            button: true,
-            label: 'Cerrar',
-            child: GestureDetector(
-              onTap: () => setState(() => _callout = null),
-              child: const Padding(
-                padding: EdgeInsets.only(left: 10),
-                child: Text(
-                  '✕',
-                  style: TextStyle(color: Color(0xFF94A3B8), fontSize: 16),
-                ),
+        ],
+      ),
+      padding: const EdgeInsets.fromLTRB(18, 8, 18, 16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Center(
+            child: Container(
+              width: 40,
+              height: 4,
+              margin: const EdgeInsets.only(bottom: 12),
+              decoration: BoxDecoration(
+                color: t.border,
+                borderRadius: BorderRadius.circular(2),
               ),
             ),
           ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Text(
+                      callout.title,
+                      style: TextStyle(
+                        color: t.onSurface,
+                        fontSize: 19,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    if (callout.subtitle != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Text(
+                          callout.subtitle!,
+                          style: TextStyle(
+                            color: t.onSurfaceMuted,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              Semantics(
+                button: true,
+                label: 'Cerrar',
+                child: GestureDetector(
+                  onTap: () => setState(() => _callout = null),
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 10),
+                    child: Text(
+                      '✕',
+                      style: TextStyle(color: t.onSurfaceMuted, fontSize: 16),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (hasValue)
+            Padding(
+              padding: const EdgeInsets.only(top: 14),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: <Widget>[
+                  Text(
+                    callout.value!,
+                    style: TextStyle(
+                      color: t.accent,
+                      fontSize: 32,
+                      fontWeight: FontWeight.w800,
+                      height: 1,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: callout.fraction == null
+                          ? const SizedBox.shrink()
+                          : ClipRRect(
+                              borderRadius: BorderRadius.circular(3),
+                              child: SizedBox(
+                                height: 6,
+                                child: Stack(
+                                  fit: StackFit.expand,
+                                  children: <Widget>[
+                                    ColoredBox(color: t.border),
+                                    FractionallySizedBox(
+                                      alignment: Alignment.centerLeft,
+                                      widthFactor: callout.fraction!
+                                          .clamp(0.02, 1.0)
+                                          .toDouble(),
+                                      child: ColoredBox(color: t.accent),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
         ],
       ),
     );
@@ -676,7 +832,8 @@ class _DominicanRepublicMapState extends State<DominicanRepublicMap>
         return MunicipalityMap(
           province: province,
           data: widget.municipalityData,
-          colors: widget.colors,
+          colors: _colors,
+          theme: _theme,
           getMunicipalityStyle: widget.getMunicipalityStyle,
           messages: widget.municipalityMessages,
           strokeWidth: widget.strokeWidth,
@@ -748,7 +905,8 @@ class _DominicanRepublicMapState extends State<DominicanRepublicMap>
                   builder: (context, _) => CustomPaint(
                     size: _size,
                     painter: _MapPainter(
-                      colors: widget.colors,
+                      colors: _colors,
+                      theme: _theme,
                       fromFills: _fromFills,
                       targetFills: _targetFills,
                       fade: _fade.value,
@@ -770,56 +928,68 @@ class _DominicanRepublicMapState extends State<DominicanRepublicMap>
             );
             final domain = _domain;
             final callout = _callout;
-            return Stack(
+            final t = _theme;
+            final gradient = t.backgroundGradient.length >= 2
+                ? LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: t.backgroundGradient,
+                  )
+                : null;
+            final stack = Stack(
               children: <Widget>[
+                Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: t.background,
+                      gradient: gradient,
+                    ),
+                  ),
+                ),
                 Positioned.fill(child: map),
                 if (widget.zoomable && widget.showZoomControls)
                   Positioned(
-                    top: 8,
-                    right: 8,
-                    child: Column(
-                      children: <Widget>[
-                        _ZoomButton(
-                          label: widget.messages.zoomIn,
-                          symbol: '+',
-                          onTap: () => _zoomBy(_buttonStep),
-                        ),
-                        const SizedBox(height: 8),
-                        _ZoomButton(
-                          label: widget.messages.zoomOut,
-                          symbol: '−',
-                          onTap: () => _zoomBy(1 / _buttonStep),
-                        ),
-                        const SizedBox(height: 8),
-                        _ZoomButton(
-                          label: widget.messages.resetZoom,
-                          symbol: '⟲',
-                          onTap: () => _animateZoom(1, 0, 0),
-                        ),
-                      ],
+                    top: 10,
+                    right: 10,
+                    child: _ZoomControls(
+                      theme: t,
+                      messages: widget.messages,
+                      onZoomIn: () => _zoomBy(_buttonStep),
+                      onZoomOut: () => _zoomBy(1 / _buttonStep),
+                      onReset: () => _animateZoom(1, 0, 0),
                     ),
                   ),
                 if (widget.showLegend && domain != null)
                   Positioned(
-                    left: 8,
-                    bottom: 8,
+                    left: 10,
+                    bottom: (widget.showCallout && callout != null) ? 118 : 10,
                     child: MapLegend(
                       min: domain.min,
                       max: domain.max,
-                      colorScale: widget.colorScale,
+                      colorScale: _colorScale,
                       title: widget.legendTitle,
+                      theme: t,
                     ),
                   ),
                 if (widget.showCallout && callout != null)
                   Positioned(
-                    left: 8,
-                    right: 8,
-                    bottom: 8,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
                     child: _buildCallout(callout),
                   ),
                 if (widget.showSearch)
-                  Positioned(top: 8, left: 8, right: 8, child: _buildSearch()),
+                  Positioned(
+                    top: 10,
+                    left: 10,
+                    right: 10,
+                    child: _buildSearch(),
+                  ),
               ],
+            );
+            return ClipRRect(
+              borderRadius: BorderRadius.circular(t.radius),
+              child: stack,
             );
           },
         ),
@@ -828,16 +998,89 @@ class _DominicanRepublicMapState extends State<DominicanRepublicMap>
   }
 }
 
+/// The + / − / reset controls, grouped into one rounded "pill" with hairline
+/// dividers and a soft shadow.
+class _ZoomControls extends StatelessWidget {
+  const _ZoomControls({
+    required this.theme,
+    required this.messages,
+    required this.onZoomIn,
+    required this.onZoomOut,
+    required this.onReset,
+  });
+
+  final MapTheme theme;
+  final MapZoomMessages messages;
+  final VoidCallback onZoomIn;
+  final VoidCallback onZoomOut;
+  final VoidCallback onReset;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: theme.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: theme.border),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: const Color(0xFF0F172A)
+                .withAlpha(theme.elevation.round() * 3),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          _ZoomButton(
+            label: messages.zoomIn,
+            symbol: '+',
+            onTap: onZoomIn,
+            theme: theme,
+          ),
+          _ZoomDivider(theme: theme),
+          _ZoomButton(
+            label: messages.zoomOut,
+            symbol: '−',
+            onTap: onZoomOut,
+            theme: theme,
+          ),
+          _ZoomDivider(theme: theme),
+          _ZoomButton(
+            label: messages.resetZoom,
+            symbol: '⟲',
+            onTap: onReset,
+            theme: theme,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ZoomDivider extends StatelessWidget {
+  const _ZoomDivider({required this.theme});
+  final MapTheme theme;
+
+  @override
+  Widget build(BuildContext context) =>
+      SizedBox(width: 40, height: 1, child: ColoredBox(color: theme.border));
+}
+
 class _ZoomButton extends StatelessWidget {
   const _ZoomButton({
     required this.label,
     required this.symbol,
     required this.onTap,
+    required this.theme,
   });
 
   final String label;
   final String symbol;
   final VoidCallback onTap;
+  final MapTheme theme;
 
   @override
   Widget build(BuildContext context) {
@@ -850,15 +1093,11 @@ class _ZoomButton extends StatelessWidget {
           width: 40,
           height: 40,
           alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: const Color(0xFFFFFFFF),
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: const Color(0xFFCBD5E1)),
-          ),
+          color: const Color(0x00000000),
           child: Text(
             symbol,
-            style: const TextStyle(
-              color: Color(0xFF0F172A),
+            style: TextStyle(
+              color: theme.onSurface,
               fontSize: 20,
               fontWeight: FontWeight.w600,
             ),
@@ -869,9 +1108,37 @@ class _ZoomButton extends StatelessWidget {
   }
 }
 
+/// A small magnifier glyph for the search field's leading icon.
+class _MagnifierPainter extends CustomPainter {
+  _MagnifierPainter(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.8
+      ..strokeCap = StrokeCap.round;
+    final r = size.width * 0.32;
+    final c = Offset(size.width * 0.42, size.height * 0.42);
+    canvas
+      ..drawCircle(c, r, p)
+      ..drawLine(
+        Offset(c.dx + r * 0.72, c.dy + r * 0.72),
+        Offset(size.width * 0.92, size.height * 0.92),
+        p,
+      );
+  }
+
+  @override
+  bool shouldRepaint(_MagnifierPainter old) => old.color != color;
+}
+
 class _MapPainter extends CustomPainter {
   _MapPainter({
     required this.colors,
+    required this.theme,
     required this.fromFills,
     required this.targetFills,
     required this.fade,
@@ -889,6 +1156,7 @@ class _MapPainter extends CustomPainter {
   });
 
   final MapColors colors;
+  final MapTheme theme;
   final Map<String, Color> fromFills;
   final Map<String, Color> targetFills;
   final double fade;
@@ -924,17 +1192,39 @@ class _MapPainter extends CustomPainter {
       ..scale(fit)
       ..translate(-mapViewBox[0], -mapViewBox[1]);
 
+    // One soft drop shadow under the whole island for depth.
+    if (theme.elevation > 0) {
+      canvas.drawShadow(
+        _islandUnion(),
+        const Color(0xFF0F172A),
+        theme.elevation.clamp(0, 8).toDouble(),
+        false,
+      );
+    }
+
     final fill = Paint()..style = PaintingStyle.fill;
     final stroke = Paint()
       ..style = PaintingStyle.stroke
       ..strokeJoin = StrokeJoin.round;
+    final selectedStroke = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeJoin = StrokeJoin.round
+      ..color = theme.selectedStroke
+      ..strokeWidth = (strokeWidth * 2).clamp(1.4, 4).toDouble();
+    final glow = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeJoin = StrokeJoin.round
+      ..color = theme.accentGlow
+      ..strokeWidth = (strokeWidth * 3).clamp(2, 6).toDouble()
+      ..maskFilter = MaskFilter.blur(BlurStyle.normal, 2 / fit);
 
     for (final province in provinces) {
+      final isSelected = selected.contains(province.id);
       final custom = getProvinceStyle?.call(
         province,
         ProvinceRenderState(
           hovered: hoveredId == province.id,
-          selected: selected.contains(province.id),
+          selected: isSelected,
           disabled: data[province.id]?.disabled ?? false,
           data: data[province.id],
         ),
@@ -944,9 +1234,18 @@ class _MapPainter extends CustomPainter {
         ..color = custom?.stroke ?? colors.defaultStroke
         ..strokeWidth = custom?.strokeWidth ?? strokeWidth;
       final path = _pathFor(province);
+      // Glow sits under a selected province when the theme defines one.
+      if (isSelected &&
+          custom == null &&
+          theme.accentGlow != const Color(0x00000000)) {
+        canvas.drawPath(path, glow);
+      }
       canvas
         ..drawPath(path, fill)
-        ..drawPath(path, stroke);
+        ..drawPath(
+          path,
+          isSelected && custom == null ? selectedStroke : stroke,
+        );
     }
 
     if (showLabels) {
@@ -981,6 +1280,7 @@ class _MapPainter extends CustomPainter {
         marker.size,
         marker.color ?? colors.markerFill,
         colors.markerStroke,
+        shadow: theme.elevation > 0,
       );
     }
     canvas.restore();
@@ -1045,6 +1345,7 @@ class _MapPainter extends CustomPainter {
   @override
   bool shouldRepaint(_MapPainter old) =>
       old.colors != colors ||
+      old.theme != theme ||
       old.hoveredId != hoveredId ||
       old.getProvinceStyle != getProvinceStyle ||
       old.fade != fade ||
