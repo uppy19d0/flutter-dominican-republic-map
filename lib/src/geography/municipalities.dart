@@ -1,8 +1,8 @@
 import 'dart:ui' show Rect;
 
-import 'data/municipalities_data.dart';
-import 'data/municipality_boundaries_data.dart';
-import 'models.dart';
+import '../data/municipalities_data.dart';
+import '../data/municipality_boundaries_data.dart';
+import '../models/models.dart';
 
 Map<String, List<T>> _groupBy<T>(List<T> items, String Function(T) key) {
   final map = <String, List<T>>{};
@@ -12,10 +12,14 @@ Map<String, List<T>> _groupBy<T>(List<T> items, String Function(T) key) {
   return map;
 }
 
-final Map<String, List<Municipality>> _byProvince =
-    _groupBy(municipalities, (m) => m.provinceId);
-final Map<String, List<MunicipalityBoundary>> _boundariesByProvince =
-    _groupBy(municipalityBoundaries, (b) => b.provinceId);
+final Map<String, List<Municipality>> _byProvince = _groupBy(
+  municipalities,
+  (m) => m.provinceId,
+);
+final Map<String, List<MunicipalityBoundary>> _boundariesByProvince = _groupBy(
+  municipalityBoundaries,
+  (b) => b.provinceId,
+);
 final Map<String, Municipality> _byId = <String, Municipality>{
   for (final m in municipalities) m.id: m,
 };

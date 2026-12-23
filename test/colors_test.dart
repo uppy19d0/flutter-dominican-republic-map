@@ -57,33 +57,33 @@ void main() {
       bool selected = false,
       bool disabled = false,
       ({double min, double max})? domain,
-    }) =>
-        resolveProvinceFill(
-          data: data,
-          domain: domain,
-          colorScale: scale,
-          colors: colors,
-          hovered: hovered,
-          selected: selected,
-          disabled: disabled,
-        );
+    }) => resolveProvinceFill(
+      data: data,
+      domain: domain,
+      colorScale: scale,
+      colors: colors,
+      hovered: hovered,
+      selected: selected,
+      disabled: disabled,
+    );
 
     test('disabled beats selected beats hover beats fill', () {
       const data = ProvinceData(fill: Color(0xFF111111));
-      expect(fill(data: data, disabled: true, selected: true, hovered: true),
-          colors.disabledFill);
-      expect(fill(data: data, selected: true, hovered: true),
-          colors.selectedFill);
+      expect(
+        fill(data: data, disabled: true, selected: true, hovered: true),
+        colors.disabledFill,
+      );
+      expect(
+        fill(data: data, selected: true, hovered: true),
+        colors.selectedFill,
+      );
       expect(fill(data: data, hovered: true), colors.hoverFill);
       expect(fill(data: data), const Color(0xFF111111));
     });
 
     test('choropleth value is used when no explicit fill is set', () {
       expect(
-        fill(
-          data: const ProvinceData(value: 10),
-          domain: (min: 0, max: 10),
-        ),
+        fill(data: const ProvinceData(value: 10), domain: (min: 0, max: 10)),
         const Color(0xFFFFFFFF),
       );
     });
@@ -105,19 +105,30 @@ void main() {
 
   group('toggleSelection', () {
     test('none keeps the selection', () {
-      expect(toggleSelection(['DO-01'], 'DO-02', SelectionMode.none), ['DO-01']);
+      expect(toggleSelection(['DO-01'], 'DO-02', SelectionMode.none), [
+        'DO-01',
+      ]);
     });
 
     test('single replaces or clears', () {
-      expect(toggleSelection(['DO-01'], 'DO-02', SelectionMode.single), ['DO-02']);
-      expect(toggleSelection(['DO-01'], 'DO-01', SelectionMode.single), isEmpty);
+      expect(toggleSelection(['DO-01'], 'DO-02', SelectionMode.single), [
+        'DO-02',
+      ]);
+      expect(
+        toggleSelection(['DO-01'], 'DO-01', SelectionMode.single),
+        isEmpty,
+      );
     });
 
     test('multiple toggles membership', () {
-      expect(toggleSelection(['DO-01'], 'DO-02', SelectionMode.multiple),
-          ['DO-01', 'DO-02']);
-      expect(toggleSelection(['DO-01', 'DO-02'], 'DO-01', SelectionMode.multiple),
-          ['DO-02']);
+      expect(toggleSelection(['DO-01'], 'DO-02', SelectionMode.multiple), [
+        'DO-01',
+        'DO-02',
+      ]);
+      expect(
+        toggleSelection(['DO-01', 'DO-02'], 'DO-01', SelectionMode.multiple),
+        ['DO-02'],
+      );
     });
   });
 }

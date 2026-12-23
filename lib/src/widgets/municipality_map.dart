@@ -3,8 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:path_drawing/path_drawing.dart';
 
-import 'models.dart';
-import 'municipalities.dart';
+import '../models/models.dart';
+import '../geography/municipalities.dart';
 
 final Map<String, Path> _muniPathCache = <String, Path>{};
 Path _pathFor(MunicipalityBoundary b) =>
@@ -61,7 +61,10 @@ class _MunicipalityMapState extends State<MunicipalityMap> {
   }
 
   void _handleTap(Offset local, Size size, Rect bounds) {
-    final scale = math.min(size.width / bounds.width, size.height / bounds.height);
+    final scale = math.min(
+      size.width / bounds.width,
+      size.height / bounds.height,
+    );
     final dx = (size.width - bounds.width * scale) / 2;
     final dy = (size.height - bounds.height * scale) / 2;
     final point = Offset(
@@ -81,8 +84,9 @@ class _MunicipalityMapState extends State<MunicipalityMap> {
   Widget build(BuildContext context) {
     final boundaries = _boundaries;
     final municipalities = _municipalities;
-    final missing =
-        getMissingMunicipalities(widget.province.id).map((m) => m.id).toSet();
+    final missing = getMissingMunicipalities(widget.province.id)
+        .map((m) => m.id)
+        .toSet();
     final bounds = getMunicipalityBounds(boundaries);
 
     return Column(
@@ -166,16 +170,22 @@ class _MunicipalityMapState extends State<MunicipalityMap> {
               final municipality = municipalities[index];
               final entry = widget.data[municipality.id];
               final selected = municipality.id == _selectedId;
-              final meta = entry?.label ??
+              final meta =
+                  entry?.label ??
                   entry?.value?.toString() ??
-                  (missing.contains(municipality.id) ? widget.messages.missing : '');
+                  (missing.contains(municipality.id)
+                      ? widget.messages.missing
+                      : '');
               return GestureDetector(
                 onTap: () => _select(municipality),
                 child: Container(
                   color: selected
                       ? widget.colors.selectedFill.withAlpha(31)
                       : const Color(0x00000000),
-                  padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 6),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 9,
+                    horizontal: 6,
+                  ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: <Widget>[
@@ -250,7 +260,10 @@ class _MuniPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final scale = math.min(size.width / bounds.width, size.height / bounds.height);
+    final scale = math.min(
+      size.width / bounds.width,
+      size.height / bounds.height,
+    );
     canvas
       ..save()
       ..translate(

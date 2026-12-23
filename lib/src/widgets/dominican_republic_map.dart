@@ -5,14 +5,14 @@ import 'package:flutter/semantics.dart' show SemanticsProperties;
 import 'package:flutter/widgets.dart';
 import 'package:path_drawing/path_drawing.dart';
 
-import 'colors.dart';
-import 'data/provinces_data.dart';
-import 'models.dart';
-import 'controller.dart';
+import '../rendering/choropleth.dart';
+import '../data/provinces_data.dart';
+import '../models/models.dart';
+import '../controller/map_controller.dart';
 import 'map_legend.dart';
-import 'marker_icons.dart';
+import '../rendering/marker_icons.dart';
 import 'municipality_map.dart';
-import 'provinces.dart' show findProvinceByName, getProvince;
+import '../geography/provinces.dart' show findProvinceByName, getProvince;
 
 final Map<String, Path> _pathCache = <String, Path>{};
 
@@ -98,7 +98,8 @@ class DominicanRepublicMap extends StatefulWidget {
   /// Application data keyed by municipality id (DO-25-01).
   final Map<String, MunicipalityData> municipalityData;
   final MunicipalityMessages municipalityMessages;
-  final void Function(Municipality municipality, Province province)? onMunicipalityTap;
+  final void Function(Municipality municipality, Province province)?
+  onMunicipalityTap;
 
   /// Fully control a province's fill/stroke per state.
   final ProvinceStyleResolver? getProvinceStyle;
@@ -214,7 +215,8 @@ class _DominicanRepublicMapState extends State<DominicanRepublicMap>
       if (_query != _searchCtl.text) setState(() => _query = _searchCtl.text);
     });
     widget.controller?.attach(
-      setSelection: (ids) => widget.onSelectionChange?.call(List<String>.from(ids)),
+      setSelection: (ids) =>
+          widget.onSelectionChange?.call(List<String>.from(ids)),
       openProvince: _setFocus,
       close: () => _setFocus(null),
       resetZoom: () => _animateZoom(1, 0, 0),
@@ -251,10 +253,10 @@ class _DominicanRepublicMapState extends State<DominicanRepublicMap>
   }
 
   ({double min, double max})? get _domain => resolveDataDomain(
-        widget.data.values,
-        valueMin: widget.valueMin,
-        valueMax: widget.valueMax,
-      );
+    widget.data.values,
+    valueMin: widget.valueMin,
+    valueMax: widget.valueMax,
+  );
 
   Map<String, Color> _computeFills() {
     final domain = _domain;
@@ -300,7 +302,10 @@ class _DominicanRepublicMapState extends State<DominicanRepublicMap>
 
   // Maps a local position to viewBox space, undoing zoom then the fit transform.
   Offset _toMapSpace(Offset local) {
-    final unzoomed = Offset((local.dx - _tx) / _scale, (local.dy - _ty) / _scale);
+    final unzoomed = Offset(
+      (local.dx - _tx) / _scale,
+      (local.dy - _ty) / _scale,
+    );
     final fit = math.min(_size.width / mapWidth, _size.height / mapHeight);
     final dx = (_size.width - mapWidth * fit) / 2;
     final dy = (_size.height - mapHeight * fit) / 2;
@@ -322,7 +327,9 @@ class _DominicanRepublicMapState extends State<DominicanRepublicMap>
     final point = _toMapSpace(local);
     for (final marker in widget.markers.reversed) {
       final radius = math.max(marker.size, 10) / _scale;
-      if ((Offset(marker.x, marker.y) - point).distance <= radius) return marker;
+      if ((Offset(marker.x, marker.y) - point).distance <= radius) {
+        return marker;
+      }
     }
     return null;
   }
@@ -339,10 +346,15 @@ class _DominicanRepublicMapState extends State<DominicanRepublicMap>
     if (marker != null) {
       widget.onMarkerTap?.call(marker);
       if (widget.showCallout) {
-        final p =
-            marker.provinceId != null ? getProvince(marker.provinceId!) : null;
-        setState(() => _callout =
-            _CalloutData(title: marker.label ?? marker.id, subtitle: p?.name));
+        final p = marker.provinceId != null
+            ? getProvince(marker.provinceId!)
+            : null;
+        setState(
+          () => _callout = _CalloutData(
+            title: marker.label ?? marker.id,
+            subtitle: p?.name,
+          ),
+        );
       }
       return;
     }
@@ -360,7 +372,11 @@ class _DominicanRepublicMapState extends State<DominicanRepublicMap>
     widget.onProvinceTap?.call(province);
     if (widget.selectionMode != SelectionMode.none) {
       widget.onSelectionChange?.call(
-        toggleSelection(widget.selectedProvinces, province.id, widget.selectionMode),
+        toggleSelection(
+          widget.selectedProvinces,
+          province.id,
+          widget.selectionMode,
+        ),
       );
     }
     if (widget.drillDown) {
@@ -413,7 +429,11 @@ class _DominicanRepublicMapState extends State<DominicanRepublicMap>
     final q = _query.trim().toLowerCase();
     if (q.isEmpty) return const <Province>[];
     return provinces
-        .where((p) => p.name.toLowerCase().contains(q) || p.capital.toLowerCase().contains(q))
+        .where(
+          (p) =>
+              p.name.toLowerCase().contains(q) ||
+              p.capital.toLowerCase().contains(q),
+        )
         .take(6)
         .toList();
   }
@@ -484,7 +504,8 @@ class _DominicanRepublicMapState extends State<DominicanRepublicMap>
       return;
     }
     final now = DateTime.now().millisecondsSinceEpoch;
-    if (now - _lastTapMs < _doubleTapMs && (local - _lastTapPos).distance < 30) {
+    if (now - _lastTapMs < _doubleTapMs &&
+        (local - _lastTapPos).distance < 30) {
       _lastTapMs = 0;
       _handleDoubleTap(local);
     } else {
@@ -513,7 +534,10 @@ class _DominicanRepublicMapState extends State<DominicanRepublicMap>
                 IgnorePointer(
                   child: Text(
                     widget.searchPlaceholder,
-                    style: const TextStyle(fontSize: 14, color: Color(0xFF94A3B8)),
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: Color(0xFF94A3B8),
+                    ),
                   ),
                 ),
               EditableText(
@@ -546,13 +570,28 @@ class _DominicanRepublicMapState extends State<DominicanRepublicMap>
                     onTap: () => _selectFromSearch(p),
                     child: Container(
                       width: double.infinity,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 9,
+                      ),
                       color: const Color(0x00000000),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
-                          Text(p.name, style: const TextStyle(fontSize: 14, color: Color(0xFF0F172A))),
-                          Text(p.region, style: const TextStyle(fontSize: 11, color: Color(0xFF64748B))),
+                          Text(
+                            p.name,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              color: Color(0xFF0F172A),
+                            ),
+                          ),
+                          Text(
+                            p.region,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: Color(0xFF64748B),
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -579,13 +618,33 @@ class _DominicanRepublicMapState extends State<DominicanRepublicMap>
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                Text(callout.title, style: const TextStyle(color: Color(0xFFFFFFFF), fontSize: 15, fontWeight: FontWeight.w700)),
+                Text(
+                  callout.title,
+                  style: const TextStyle(
+                    color: Color(0xFFFFFFFF),
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 if (callout.subtitle != null)
-                  Text(callout.subtitle!, style: const TextStyle(color: Color(0xFFCBD5E1), fontSize: 12)),
+                  Text(
+                    callout.subtitle!,
+                    style: const TextStyle(
+                      color: Color(0xFFCBD5E1),
+                      fontSize: 12,
+                    ),
+                  ),
                 if (callout.value != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
-                    child: Text(callout.value!, style: const TextStyle(color: Color(0xFF93C5FD), fontSize: 18, fontWeight: FontWeight.w800)),
+                    child: Text(
+                      callout.value!,
+                      style: const TextStyle(
+                        color: Color(0xFF93C5FD),
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                   ),
               ],
             ),
@@ -597,7 +656,10 @@ class _DominicanRepublicMapState extends State<DominicanRepublicMap>
               onTap: () => setState(() => _callout = null),
               child: const Padding(
                 padding: EdgeInsets.only(left: 10),
-                child: Text('✕', style: TextStyle(color: Color(0xFF94A3B8), fontSize: 16)),
+                child: Text(
+                  '✕',
+                  style: TextStyle(color: Color(0xFF94A3B8), fontSize: 16),
+                ),
               ),
             ),
           ),
@@ -619,8 +681,7 @@ class _DominicanRepublicMapState extends State<DominicanRepublicMap>
           messages: widget.municipalityMessages,
           strokeWidth: widget.strokeWidth,
           onBack: () => _setFocus(null),
-          onMunicipalityTap: (m) =>
-              widget.onMunicipalityTap?.call(m, province),
+          onMunicipalityTap: (m) => widget.onMunicipalityTap?.call(m, province),
         );
       }
     }
@@ -668,8 +729,11 @@ class _DominicanRepublicMapState extends State<DominicanRepublicMap>
                   final childX = (_startFocal.dx - _startTx) / _startScale;
                   final childY = (_startFocal.dy - _startTy) / _startScale;
                   final f = d.localFocalPoint;
-                  final clamped =
-                      _clamp(newScale, f.dx - childX * newScale, f.dy - childY * newScale);
+                  final clamped = _clamp(
+                    newScale,
+                    f.dx - childX * newScale,
+                    f.dy - childY * newScale,
+                  );
                   setState(() {
                     _scale = clamped.$1;
                     _tx = clamped.$2;
@@ -715,11 +779,23 @@ class _DominicanRepublicMapState extends State<DominicanRepublicMap>
                     right: 8,
                     child: Column(
                       children: <Widget>[
-                        _ZoomButton(label: widget.messages.zoomIn, symbol: '+', onTap: () => _zoomBy(_buttonStep)),
+                        _ZoomButton(
+                          label: widget.messages.zoomIn,
+                          symbol: '+',
+                          onTap: () => _zoomBy(_buttonStep),
+                        ),
                         const SizedBox(height: 8),
-                        _ZoomButton(label: widget.messages.zoomOut, symbol: '−', onTap: () => _zoomBy(1 / _buttonStep)),
+                        _ZoomButton(
+                          label: widget.messages.zoomOut,
+                          symbol: '−',
+                          onTap: () => _zoomBy(1 / _buttonStep),
+                        ),
                         const SizedBox(height: 8),
-                        _ZoomButton(label: widget.messages.resetZoom, symbol: '⟲', onTap: () => _animateZoom(1, 0, 0)),
+                        _ZoomButton(
+                          label: widget.messages.resetZoom,
+                          symbol: '⟲',
+                          onTap: () => _animateZoom(1, 0, 0),
+                        ),
                       ],
                     ),
                   ),
@@ -735,7 +811,12 @@ class _DominicanRepublicMapState extends State<DominicanRepublicMap>
                     ),
                   ),
                 if (widget.showCallout && callout != null)
-                  Positioned(left: 8, right: 8, bottom: 8, child: _buildCallout(callout)),
+                  Positioned(
+                    left: 8,
+                    right: 8,
+                    bottom: 8,
+                    child: _buildCallout(callout),
+                  ),
                 if (widget.showSearch)
                   Positioned(top: 8, left: 8, right: 8, child: _buildSearch()),
               ],
@@ -748,7 +829,11 @@ class _DominicanRepublicMapState extends State<DominicanRepublicMap>
 }
 
 class _ZoomButton extends StatelessWidget {
-  const _ZoomButton({required this.label, required this.symbol, required this.onTap});
+  const _ZoomButton({
+    required this.label,
+    required this.symbol,
+    required this.onTap,
+  });
 
   final String label;
   final String symbol;
@@ -820,10 +905,10 @@ class _MapPainter extends CustomPainter {
   final ProvinceStyleResolver? getProvinceStyle;
 
   Color _fillFor(String id) => Color.lerp(
-        fromFills[id] ?? targetFills[id] ?? colors.defaultFill,
-        targetFills[id] ?? colors.defaultFill,
-        fade,
-      )!;
+    fromFills[id] ?? targetFills[id] ?? colors.defaultFill,
+    targetFills[id] ?? colors.defaultFill,
+    fade,
+  )!;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -879,7 +964,10 @@ class _MapPainter extends CustomPainter {
         )..layout();
         label.paint(
           canvas,
-          Offset(province.labelX - label.width / 2, province.labelY - label.height / 2),
+          Offset(
+            province.labelX - label.width / 2,
+            province.labelY - label.height / 2,
+          ),
         );
         label.dispose();
       }
@@ -901,17 +989,27 @@ class _MapPainter extends CustomPainter {
   /// One button per province, so screen readers can explore and select them.
   @override
   SemanticsBuilderCallback get semanticsBuilder => (Size size) {
-        final fit = math.min(size.width / mapWidth, size.height / mapHeight);
-        final effective = fit * scale;
-        final originX = ((size.width - mapWidth * fit) / 2) * scale + tx - mapViewBox[0] * effective;
-        final originY = ((size.height - mapHeight * fit) / 2) * scale + ty - mapViewBox[1] * effective;
-        return <CustomPainterSemantics>[
-          for (final province in provinces)
-            _semanticsFor(province, effective, Offset(originX, originY)),
-        ];
-      };
+    final fit = math.min(size.width / mapWidth, size.height / mapHeight);
+    final effective = fit * scale;
+    final originX =
+        ((size.width - mapWidth * fit) / 2) * scale +
+        tx -
+        mapViewBox[0] * effective;
+    final originY =
+        ((size.height - mapHeight * fit) / 2) * scale +
+        ty -
+        mapViewBox[1] * effective;
+    return <CustomPainterSemantics>[
+      for (final province in provinces)
+        _semanticsFor(province, effective, Offset(originX, originY)),
+    ];
+  };
 
-  CustomPainterSemantics _semanticsFor(Province province, double scale, Offset origin) {
+  CustomPainterSemantics _semanticsFor(
+    Province province,
+    double scale,
+    Offset origin,
+  ) {
     final bounds = _pathFor(province).getBounds();
     final entry = data[province.id];
     final enabled = !(entry?.disabled ?? false);

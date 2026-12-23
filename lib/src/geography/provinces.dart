@@ -1,5 +1,5 @@
-import 'data/provinces_data.dart';
-import 'models.dart';
+import '../data/provinces_data.dart';
+import '../models/models.dart';
 
 final Map<String, Province> _byId = <String, Province>{
   for (final p in provinces) p.id: p,
@@ -7,8 +7,8 @@ final Map<String, Province> _byId = <String, Province>{
 
 final List<String> provinceIds = provinces.map((p) => p.id).toList();
 
-final List<String> regions =
-    (provinces.map((p) => p.region).toSet().toList()..sort());
+final List<String> regions = (provinces.map((p) => p.region).toSet().toList()
+  ..sort());
 
 /// Returns the province with [id] (for example `DO-01`), or null.
 Province? getProvince(String id) => _byId[id];

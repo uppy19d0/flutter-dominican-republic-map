@@ -1,7 +1,7 @@
 // GENERATED FILE - DO NOT EDIT. Source: dominican-republic-geodata.
 // Regenerate with: node tool/sync_data.mjs <web-repo> <geodata-repo>
 
-import '../models.dart';
+import '../models/models.dart';
 
 const List<Municipality> municipalities = <Municipality>[
   Municipality(id: 'DO-01-01', provinceId: 'DO-01', name: 'Santo Domingo de Guzmán', isMain: true),
