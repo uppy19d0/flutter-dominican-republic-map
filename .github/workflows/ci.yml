@@ -82,11 +82,9 @@ jobs:
         with:
           channel: stable
           cache: true
-      - run: flutter pub get
-      - name: Show git state (diagnostic)
-        run: |
-          git status --porcelain
-          git diff --name-only
+      # dart pub get (not flutter) avoids the analysis_options.yaml auto-upgrade
+      # that would otherwise dirty the tree and fail the publish dry-run.
+      - run: dart pub get
       - run: dart pub publish --dry-run
 
   data:
