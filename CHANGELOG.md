@@ -1,3 +1,9 @@
+## 1.7.0
+
+- Named palettes (`mapPalettes`: blue, teal, green, amber, rose, purple, indigo, slate); pass one as `colorScale: mapPalettes['amber']`.
+- `colorByRegion(regionColors)` builds per-province data from a region → color map.
+- The `MapTheme` object is unchanged; these add quick, consistent color options.
+
 ## 1.6.0
 
 - New `MapTheme` with `MapTheme.light` and `MapTheme.dark` presets, passed as `theme:`. One value styles the whole UI (background, search, zoom, legend, callout, markers) and the default province fills and choropleth scale. `copyWith` to brand it; `colors`, `colorScale`, `getProvinceStyle` and `getMunicipalityStyle` still override it.

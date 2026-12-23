@@ -29,7 +29,8 @@ export 'src/geography/municipalities.dart'
         getProvinceMunicipalities,
         isMunicipalityId;
 
-// Rendering (choropleth math).
+// Rendering (choropleth math, palettes, region coloring).
+export 'src/rendering/palettes.dart' show colorByRegion, mapPalettes;
 export 'src/rendering/choropleth.dart'
     show
         defaultColorScale,
