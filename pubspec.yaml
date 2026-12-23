@@ -1,6 +1,6 @@
 name: dominican_republic_map
 description: "Interactive Dominican Republic map for Flutter: 32 provinces and municipalities, selection, choropleth, markers, search, zoom, callout and a themeable, animated CustomPainter."
-version: 1.5.0
+version: 1.6.0
 homepage: https://github.com/uppy19d0/flutter-dominican-republic-map
 repository: https://github.com/uppy19d0/flutter-dominican-republic-map
 issue_tracker: https://github.com/uppy19d0/flutter-dominican-republic-map/issues

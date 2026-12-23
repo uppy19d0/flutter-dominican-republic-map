@@ -1,3 +1,11 @@
+## 1.6.0
+
+- New `MapTheme` with `MapTheme.light` and `MapTheme.dark` presets, passed as `theme:`. One value styles the whole UI (background, search, zoom, legend, callout, markers) and the default province fills and choropleth scale. `copyWith` to brand it; `colors`, `colorScale`, `getProvinceStyle` and `getMunicipalityStyle` still override it.
+- Redesigned chrome: the callout is now a bottom sheet with a grab handle and a metric bar; zoom controls are one grouped pill with dividers and a soft shadow; the legend uses a smooth gradient with min/mid/max ticks; the search box has a leading icon and a clear button.
+- Depth: a soft drop shadow under the island, a glow on the selected province in dark themes, and soft shadows under markers.
+- `MunicipalityMap` follows the theme (light/dark) and highlights the selected municipality.
+- `colors` and `colorScale` are now optional (`null` derives them from `theme`); existing code that sets them keeps working unchanged.
+
 ## 1.5.0
 
 - First release from its own repository.

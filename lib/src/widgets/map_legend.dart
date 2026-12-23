@@ -1,8 +1,12 @@
 import 'package:flutter/widgets.dart';
 
+import '../models/map_theme.dart';
 import '../rendering/choropleth.dart';
 
-/// A compact choropleth legend: a color bar with its value range.
+/// A compact choropleth legend: a gradient color bar with its value range.
+///
+/// Styled from [theme] so it matches the rest of the map. Shows the min, mid
+/// and max of the data domain under a smooth gradient built from [colorScale].
 class MapLegend extends StatelessWidget {
   const MapLegend({
     super.key,
@@ -10,12 +14,14 @@ class MapLegend extends StatelessWidget {
     required this.max,
     this.colorScale,
     this.title,
+    this.theme,
   });
 
   final double min;
   final double max;
   final List<Color>? colorScale;
   final String? title;
+  final MapTheme? theme;
 
   String _fmt(double v) {
     final r = (v * 100).round() / 100;
@@ -24,14 +30,24 @@ class MapLegend extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = theme ?? MapTheme.light;
     final scale = (colorScale == null || colorScale!.isEmpty)
         ? defaultColorScale
         : colorScale!;
+    const barWidth = 132.0;
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+      padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
       decoration: BoxDecoration(
-        color: const Color(0xEEFFFFFF),
-        borderRadius: BorderRadius.circular(8),
+        color: t.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: t.border),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: const Color(0xFF0F172A).withAlpha(t.elevation.round() * 3),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -39,43 +55,45 @@ class MapLegend extends StatelessWidget {
         children: <Widget>[
           if (title != null)
             Padding(
-              padding: const EdgeInsets.only(bottom: 4),
+              padding: const EdgeInsets.only(bottom: 5),
               child: Text(
                 title!,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 10,
-                  color: Color(0xFF475569),
+                  color: t.onSurface,
                   fontWeight: FontWeight.w600,
                 ),
               ),
             ),
-          SizedBox(
-            width: 120,
-            height: 8,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: Row(
-                children: <Widget>[
-                  for (final color in scale)
-                    Expanded(child: ColoredBox(color: color)),
-                ],
-              ),
+          Container(
+            width: barWidth,
+            height: 9,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(5),
+              gradient: LinearGradient(colors: scale),
             ),
           ),
           SizedBox(
-            width: 120,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: <Widget>[
-                Text(
-                  _fmt(min),
-                  style: const TextStyle(fontSize: 9, color: Color(0xFF64748B)),
-                ),
-                Text(
-                  _fmt(max),
-                  style: const TextStyle(fontSize: 9, color: Color(0xFF64748B)),
-                ),
-              ],
+            width: barWidth,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: <Widget>[
+                  Text(
+                    _fmt(min),
+                    style: TextStyle(fontSize: 9, color: t.onSurfaceMuted),
+                  ),
+                  Text(
+                    _fmt((min + max) / 2),
+                    style: TextStyle(fontSize: 9, color: t.onSurfaceMuted),
+                  ),
+                  Text(
+                    _fmt(max),
+                    style: TextStyle(fontSize: 9, color: t.onSurfaceMuted),
+                  ),
+                ],
+              ),
             ),
           ),
         ],
