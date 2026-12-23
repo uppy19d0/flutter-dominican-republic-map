@@ -1,0 +1,24 @@
+name: dominican_republic_map
+description: Interactive, touch-friendly Dominican Republic province map for Flutter. Selection, choropleth colors, markers and zoom.
+version: 1.5.0
+homepage: https://github.com/uppy19d0/flutter-dominican-republic-map
+repository: https://github.com/uppy19d0/flutter-dominican-republic-map
+issue_tracker: https://github.com/uppy19d0/flutter-dominican-republic-map/issues
+topics:
+  - map
+  - dominican-republic
+  - choropleth
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+  flutter: ">=3.10.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  path_drawing: ^1.0.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
