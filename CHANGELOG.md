@@ -1,3 +1,7 @@
+## 1.7.1
+
+- Add the demo GIF to the README (shown on pub.dev).
+
 ## 1.7.0
 
 - Named palettes (`mapPalettes`: blue, teal, green, amber, rose, purple, indigo, slate); pass one as `colorScale: mapPalettes['amber']`.
