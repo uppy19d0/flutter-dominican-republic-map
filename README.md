@@ -5,6 +5,8 @@ natively with a `CustomPainter`, without a WebView, on Android, iOS, web and des
 
 Mapa interactivo de las 32 provincias de la República Dominicana para Flutter.
 
+![Demo](https://raw.githubusercontent.com/uppy19d0/flutter-dominican-republic-map/main/assets/demo.gif)
+
 ## Install
 
 ```sh
